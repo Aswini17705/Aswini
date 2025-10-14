@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Form Validation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      padding-top: 50px;
+    }
+
+    form {
+      background: #fff;
+      padding: 20px 30px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    .error {
+      color: red;
+      font-size: 0.9em;
+      margin-top: -12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .success {
+      border-color: green;
+    }
+
+    .error-input {
+      border-color: red;
+    }
+
+    button {
+      padding: 10px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      width: 100%;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <form id="signupForm" novalidate>
+    <h2>Sign Up</h2>
+
+    <label for="name">Name</label>
+    <input type="text" id="name" />
+    <div class="error" id="nameError">Please enter a valid name (letters only).</div>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" />
+    <div class="error" id="emailError">Please enter a valid email.</div>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" />
+    <div class="error" id="passwordError">Password must be at least 6 characters.</div>
+
+    <label for="confirmPassword">Confirm Password</label>
+    <input type="password" id="confirmPassword" />
+    <div class="error" id="confirmError">Passwords do not match.</div>
+
+    <button type="submit">Register</button>
+  </form>
+
+  <script>
+    const form = document.getElementById('signupForm');
+
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirmPassword');
+
+    const nameError = document.getElementById('nameError');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const confirmError = document.getElementById('confirmError');
+
+    // Helper: Validate name
+    function validateName() {
+      const name = nameInput.value.trim();
+      const valid = /^[A-Za-z ]+$/.test(name);
+      if (!valid || name === "") {
+        showError(nameInput, nameError);
+        return false;
+      }
+      showSuccess(nameInput, nameError);
+      return true;
+    }
+
+    // Helper: Validate email
+    function validateEmail() {
+      const email = emailInput.value.trim();
+      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      if (!valid) {
+        showError(emailInput, emailError);
+        return false;
+      }
+      showSuccess(emailInput, emailError);
+      return true;
+    }
+
+    // Helper: Validate password
+    function validatePassword() {
+      const password = passwordInput.value;
+      if (password.length < 6) {
+        showError(passwordInput, passwordError);
+        return false;
+      }
+      showSuccess(passwordInput, passwordError);
+      return true;
+    }
+
+    // Helper: Validate confirm password
+    function validateConfirmPassword() {
+      if (confirmInput.value !== passwordInput.value || confirmInput.value === "") {
+        showError(confirmInput, confirmError);
+        return false;
+      }
+      showSuccess(confirmInput, confirmError);
+      return true;
+    }
+
+    // Show/hide error styles
+    function showError(input, errorElement) {
+      input.classList.add('error-input');
+      input.classList.remove('success');
+      errorElement.style.display = 'block';
+    }
+
+    function showSuccess(input, errorElement) {
+      input.classList.remove('error-input');
+      input.classList.add('success');
+      errorElement.style.display = 'none';
+    }
+
+    // Real-time validation
+    nameInput.addEventListener('input', validateName);
+    emailInput.addEventListener('input', validateEmail);
+    passwordInput.addEventListener('input', validatePassword);
+    confirmInput.addEventListener('input', validateConfirmPassword);
+
+    // Final validation on submit
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const validName = validateName();
+      const validEmail = validateEmail();
+      const validPassword = validatePassword();
+      const validConfirm = validateConfirmPassword();
+
+      if (validName && validEmail && validPassword && validConfirm) {
+        alert('Form submitted successfully!');
+        form.reset();
+        document.querySelectorAll('input').forEach(input => input.classList.remove('success'));
+      }
+    });
+  </script>
+</body>
+</html>
